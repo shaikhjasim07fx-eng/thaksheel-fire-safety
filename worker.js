@@ -27,6 +27,26 @@ export default {
       return json({ ok: true, products: results });
     }
 
+    if (url.pathname === "/api/review-draft" && request.method === "POST") {
+      let body;
+      try { body = await request.json(); } catch { return json({ ok:false, error:"Invalid JSON body." }, 400); }
+      const rating = Number(body.rating);
+      const serviceType = clean(body.serviceType, 100);
+      const comment = clean(body.comment, 1200);
+      if (!Number.isInteger(rating) || rating < 1 || rating > 5 || !serviceType || comment.length < 8) return json({ ok:false, error:"Please provide a rating, service type and feedback." }, 400);
+      if (env.AI) {
+        try {
+          const result = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", { messages:[
+            {role:"system",content:"Rewrite the customer's own feedback as a concise, natural first-person Google review. Preserve only facts and opinions explicitly stated by the customer. Do not add claims, praise, details, or experiences. Do not exaggerate. If feedback is mixed or negative, preserve that honestly. Output only the draft."},
+            {role:"user",content:"Rating: "+rating+"/5. Service: "+serviceType+". Customer's exact feedback: "+comment}
+          ], max_tokens:180 });
+          const draft = result?.response || result?.result?.response;
+          if (draft) return json({ok:true,draft:String(draft).trim(),mode:"ai"});
+        } catch {}
+      }
+      return json({ok:true,draft:comment,mode:"original"});
+    }
+
     if (url.pathname === "/api/reviews" && request.method === "POST") {
       let body;
       try { body = await request.json(); } catch { return json({ ok:false, error:"Invalid JSON body." }, 400); }
