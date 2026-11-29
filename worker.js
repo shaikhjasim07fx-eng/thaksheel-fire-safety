@@ -20,6 +20,8 @@ async function notifyEmail(env, lead) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/review") return Response.redirect(new URL("/review/", url), 308);
+
     if (url.pathname === "/api/health" && request.method === "GET") return json({ ok: true, databaseConfigured: Boolean(env.DB) });
 
     if (url.pathname === "/api/products" && request.method === "GET") {
