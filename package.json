@@ -1,0 +1,15 @@
+{
+  "name": "thaksheel-fire-safety",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Thaksheel Fire & Safety website powered by Cloudflare Workers and D1",
+  "scripts": {
+    "dev": "wrangler dev --port 5173",
+    "preview": "wrangler dev --port 5173",
+    "build": "wrangler deploy --dry-run",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
